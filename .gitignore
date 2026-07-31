@@ -39,13 +39,13 @@ Thumbs.db
 # plataforma
 .vercel
 
-# Configuracao local do editor.
+# Artefatos do editor: configuracao de maquina e a especificacao de trabalho.
 #
-# `.kiro/specs/` fica versionado de proposito: os requisitos e o design guiaram a
-# implementacao e explicam decisoes que o codigo sozinho nao explica. Ja
-# `.kiro/settings/` e configuracao de maquina — servidores de ferramenta e
-# preferencias de quem esta editando, que nao descrevem o projeto.
-.kiro/settings/
+# Fora do repositorio por escolha do autor. Os documentos de requisitos e design
+# permanecem no disco e continuam servindo de referencia local; apenas nao vao para
+# o repositorio publico, onde exporiam o processo de construcao e detalhes de
+# projetos de cliente que o site ja apresenta na medida certa.
+.kiro/
 
 # ---------------------------------------------------------------------------
 # Material pessoal e interno presente na pasta de trabalho
