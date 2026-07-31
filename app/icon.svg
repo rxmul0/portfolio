@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!--
+    Ícone da aba.
+
+    ## Por que não é o monograma "RR"
+
+    A primeira versão desenhava as iniciais. O problema não era o desenho: era a
+    repetição. "RR" já aparecia na barra do topo e no centro da teia de habilidades,
+    e uma sigla repetida em três lugares não constrói marca — só ocupa espaço três
+    vezes.
+
+    O glifo é um nó com três arestas: ecoa a esfera do herói e o mapa de habilidades,
+    e sugere arquitetura, que é o assunto do portfólio. Em 16 pixels — o tamanho real
+    numa aba — quatro círculos e três linhas continuam legíveis, enquanto duas letras
+    com serifa virariam borrão.
+
+    ## Por que o desenho está duplicado em `components/BrandMark.tsx`
+
+    Este arquivo é lido pelo Next como recurso estático para gerar o `<link
+    rel="icon">`; ele não pode importar um componente React. O componente existe para
+    a barra do topo e para a teia. A duplicação é dos dois caminhos que o Next impõe,
+    não uma escolha — se o glifo mudar, os dois arquivos mudam juntos.
+  -->
+  <rect width="32" height="32" rx="7" fill="#0B0D10" />
+  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="none" stroke="#5BC8FF" stroke-opacity="0.32" />
+
+  <!-- Arestas primeiro, para os nós as cobrirem nas junções. -->
+  <g stroke="#5BC8FF" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round">
+    <path d="M16 16 L16 7.5" />
+    <path d="M16 16 L23.5 20.5" />
+    <path d="M16 16 L8.5 20.5" />
+  </g>
+
+  <g fill="#5BC8FF">
+    <circle cx="16" cy="16" r="3.4" />
+    <circle cx="16" cy="7.5" r="2.3" />
+    <circle cx="23.5" cy="20.5" r="2.3" />
+    <circle cx="8.5" cy="20.5" r="2.3" />
+  </g>
+</svg>

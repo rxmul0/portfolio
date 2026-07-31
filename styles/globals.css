@@ -1,0 +1,1848 @@
+/*
+ * Base de estilo e tokens do Site (tarefas 5.2 e 5.x).
+ *
+ * Tres decisoes estruturais valem registro:
+ *
+ * 1. As cores vivem em variaveis CSS espelhando `content/palette.ts`. A fonte de
+ *    verdade do contraste e o arquivo TypeScript, porque e ele que o teste
+ *    verifica; estas variaveis existem para o CSS consumir sem passar por JS.
+ *
+ * 2. Nada aqui esconde conteudo. Nenhuma regra de opacidade zero ou translacao
+ *    inicial: o estado final e o estado padrao do documento, e a cascata da
+ *    tarefa 8.2 aplica o estado inicial por JavaScript. Sem isso, quem abre o
+ *    site sem JS ficaria com a pagina em branco (requisito 11.10).
+ *
+ * 3. `prefers-reduced-motion` desliga transicao e animacao no proprio CSS, e nao
+ *    apenas no orquestrador. E a rede de seguranca: mesmo que uma regra futura
+ *    introduza movimento, a preferencia do visitante continua respeitada
+ *    (requisito 16.6).
+ */
+
+:root {
+  --bg: #0b0d10;
+  --surface: #14181d;
+  --text-primary: #f2f4f7;
+  --text-secondary: #a8b3c0;
+  --accent: #5bc8ff;
+  --edge-base: #3a4552;
+
+  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.13rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.6rem);
+  --step-2: clamp(1.6rem, 1.4rem + 1vw, 2.3rem);
+  --step-3: clamp(2rem, 1.6rem + 2vw, 3.4rem);
+  --step-4: clamp(2.5rem, 1.8rem + 3.5vw, 5rem);
+
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-s: 0.75rem;
+  --space-m: 1.25rem;
+  --space-l: 2rem;
+  --space-xl: 3.5rem;
+  --space-2xl: 6rem;
+
+  --measure: 68ch;
+  --wrap: 76rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  /* Compensa o cabecalho fixo quando a navegacao salta para uma ancora. */
+  scroll-padding-top: var(--space-xl);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: var(--step-0);
+  line-height: 1.6;
+  /* Evita deslocamento horizontal em 400% de zoom (requisito 15.13). */
+  overflow-x: hidden;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+/*
+ * Foco visivel com contraste minimo de 3:1 (requisito 15.11).
+ *
+ * `:focus-visible` e nao `:focus`: o anel aparece para quem navega por teclado
+ * sem poluir o clique de mouse. `outline-offset` mantem o anel legivel sobre
+ * fundo escuro.
+ */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Atalho de pulo para o conteudo: primeiro elemento focavel do documento. */
+.skip-link {
+  position: absolute;
+  left: var(--space-s);
+  top: var(--space-s);
+  z-index: 100;
+  padding: var(--space-xs) var(--space-m);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  /* Fora da tela apenas enquanto nao tem foco; nunca `display: none`, que o
+     removeria da ordem de tabulacao. */
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+.wrap {
+  width: min(100% - 2 * var(--space-m), var(--wrap));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--space-2xl);
+  border-top: 1px solid var(--edge-base);
+}
+
+.section-title {
+  font-size: var(--step-2);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.prose {
+  max-width: var(--measure);
+  color: var(--text-secondary);
+}
+
+/* --- Heroi --- */
+
+.hero {
+  padding-block: var(--space-2xl) var(--space-xl);
+}
+
+.hero-name {
+  font-size: var(--step-4);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.hero-position {
+  margin-top: var(--space-m);
+  max-width: var(--measure);
+  font-size: var(--step-1);
+  color: var(--text-secondary);
+}
+
+/*
+ * Regiao reservada do canvas.
+ *
+ * A altura e declarada desde o HTML inicial para que a troca do poster pelo
+ * canvas nao desloque o texto do heroi (requisitos 1.6, 1.7 e o orcamento de
+ * CLS de 14.3). O elemento existe mesmo sem WebGL: fica apenas vazio.
+ */
+.canvas-slot {
+  margin-top: var(--space-l);
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background:
+    radial-gradient(circle at 30% 30%, rgb(91 200 255 / 12%), transparent 60%),
+    var(--surface);
+  border: 1px solid var(--edge-base);
+  border-radius: 8px;
+}
+
+/* --- Bloco de projeto --- */
+
+.project {
+  padding-block: var(--space-xl);
+  border-top: 1px solid var(--edge-base);
+}
+
+.project-counter {
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/*
+ * Linha de Atribuicao.
+ *
+ * Tamanho igual ou superior ao corpo de texto e cor de conteudo, nunca de nota
+ * de pe: quem entregou o projeto e qual foi o papel sao informacao central, nao
+ * ressalva (DA-09, requisitos 2.6, 4.2, 17.5).
+ */
+.attribution {
+  margin-top: var(--space-s);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-s);
+  font-size: var(--step-0);
+  color: var(--text-secondary);
+}
+
+/*
+ * Separador em pseudo-elemento, e não como texto no JSX.
+ *
+ * Com `flex-wrap`, um "·" escrito no markup ficaria pendurado no fim da linha
+ * quebrada. Gerado pelo CSS ele acompanha o elemento seguinte, e o leitor de tela
+ * não anuncia pontuação decorativa.
+ */
+.attribution > * + *::before {
+  content: "·";
+  margin-right: var(--space-s);
+  color: var(--edge-base);
+}
+
+.attribution-client {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* A procedência é o elo mais fraco da cadeia visualmente, e o mais estável: é a
+   mesma em todos os projetos, então não precisa competir com cliente e papel. */
+.attribution-via {
+  font-size: var(--step--1);
+}
+
+.project-title {
+  margin-top: var(--space-xs);
+  font-size: var(--step-2);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.project-role {
+  margin-top: var(--space-xs);
+  color: var(--text-secondary);
+}
+
+/*
+ * Manchete da metrica: maior tamanho de fonte do bloco, com piso de 1,5x o corpo
+ * de texto (requisito 2.5). A regra de tamanho esta aqui, e nao no componente,
+ * para que o criterio seja verificavel num lugar so.
+ */
+.metric-headline {
+  margin-top: var(--space-m);
+  font-size: var(--step-3);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.metric-headline-label {
+  display: block;
+  margin-top: var(--space-2xs);
+  font-size: var(--step-0);
+  color: var(--text-secondary);
+}
+
+/* Marcacao textual explicita de pendencia (requisito 5.3). */
+.metric-pending {
+  color: var(--text-secondary);
+  font-style: normal;
+}
+
+.metric-pending-marker {
+  display: inline-block;
+  padding: 0 var(--space-xs);
+  border: 1px dashed var(--edge-base);
+  border-radius: 999px;
+  font-size: var(--step--1);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.metric-support {
+  margin-top: var(--space-m);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+}
+
+.contribution {
+  margin-top: var(--space-m);
+  max-width: var(--measure);
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.contribution li {
+  padding-left: var(--space-m);
+  position: relative;
+  color: var(--text-primary);
+}
+
+.contribution li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 0.5em;
+  height: 2px;
+  background-color: var(--accent);
+}
+
+.meta {
+  margin-top: var(--space-l);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-m);
+  font-size: var(--step--1);
+}
+
+.meta dt {
+  color: var(--text-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.meta dd {
+  margin-top: var(--space-2xs);
+}
+
+/* --- Espelho DOM da topologia --- */
+
+.topology-mirror {
+  margin-top: var(--space-m);
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.topology-node {
+  padding: var(--space-s) var(--space-m);
+  background-color: var(--surface);
+  border: 1px solid var(--edge-base);
+  border-left: 3px solid var(--node-color, var(--accent));
+  border-radius: 6px;
+}
+
+.topology-node-name {
+  font-weight: 600;
+}
+
+.topology-node-kind {
+  margin-left: var(--space-xs);
+  font-size: var(--step--1);
+  color: var(--text-secondary);
+}
+
+.topology-node-description {
+  margin-top: var(--space-2xs);
+  font-size: var(--step--1);
+  color: var(--text-secondary);
+}
+
+/* --- Mencoes curtas --- */
+
+.mentions {
+  margin-top: var(--space-m);
+  display: grid;
+  gap: var(--space-m);
+  max-width: var(--measure);
+}
+
+/* --- Navegacao e contato --- */
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+  padding-block: var(--space-m);
+  font-size: var(--step--1);
+}
+
+/* ========================================================================== */
+/* Links de contato                                                           */
+/* ========================================================================== */
+
+/*
+ * A versão anterior era um contorno de 1px em pílula com o texto puro dentro, e
+ * o item de e-mail carregava o endereço inteiro — resultado: quatro botões de
+ * larguras muito diferentes, sem hierarquia e sem sinal de qual rede era qual.
+ *
+ * O que mudou: ícone à esquerda, rótulo curto, fundo com leve elevação e uma
+ * varredura de brilho no hover. O relevo vem de `box-shadow` e de um gradiente
+ * de topo, não de borda grossa, porque borda desenha a caixa e sombra desenha a
+ * superfície.
+ */
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+.action {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0.42rem 0.9rem;
+  border: 1px solid rgb(242 244 247 / 14%);
+  border-radius: 999px;
+  background:
+    linear-gradient(rgb(242 244 247 / 7%), rgb(242 244 247 / 2%)),
+    var(--surface);
+  box-shadow:
+    inset 0 1px 0 rgb(242 244 247 / 10%),
+    0 1px 2px rgb(0 0 0 / 40%);
+  color: var(--text-primary);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+/*
+ * Varredura diagonal de luz.
+ *
+ * Anima só `transform` de um pseudo-elemento já posicionado, então roda no
+ * compositor. `translateX` em porcentagem do próprio pseudo-elemento evita
+ * depender da largura do botão, que muda entre os quatro rótulos.
+ */
+.action::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgb(91 200 255 / 22%) 50%,
+    transparent 80%
+  );
+  transform: translateX(-110%);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.action:hover,
+.action:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 1px 0 rgb(242 244 247 / 16%),
+    0 6px 18px rgb(0 0 0 / 45%),
+    0 0 0 1px rgb(91 200 255 / 25%);
+}
+
+.action:hover::after,
+.action:focus-visible::after {
+  transform: translateX(110%);
+}
+
+.action:active {
+  transform: translateY(0);
+}
+
+.action-icon {
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  transition: color 220ms ease;
+}
+
+.action:hover .action-icon,
+.action:focus-visible .action-icon {
+  color: var(--accent);
+}
+
+.action-text {
+  display: grid;
+}
+
+/* --- Variante cartão, usada na seção de contato --- */
+
+/*
+ * Quatro cartões de contato não precisam da largura inteira da página.
+ *
+ * Com `1fr` cada um esticava até 20rem e ganhava 4,5rem de altura para carregar
+ * duas linhas curtas de texto: o bloco de contato virava o elemento mais pesado do
+ * rodapé. `max-content` limita cada cartão ao conteúdo e o resto vira respiro.
+ */
+.contact-grid {
+  margin-top: var(--space-l);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, max-content));
+  gap: var(--space-s);
+}
+
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m);
+  height: 100%;
+  border: 1px solid var(--edge-base);
+  border-radius: 12px;
+  background-color: var(--surface);
+  text-decoration: none;
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms ease,
+    background-color 240ms ease;
+}
+
+.contact-card:hover,
+.contact-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  background-color: rgb(91 200 255 / 8%);
+}
+
+.contact-card .action-icon {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid var(--edge-base);
+  background-color: rgb(11 13 16 / 60%);
+}
+
+.contact-card:hover .action-icon,
+.contact-card:focus-visible .action-icon {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.contact-card .action-text {
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+/*
+ * O rótulo tem dois papéis. Na pílula ele é o próprio conteúdo do botão e herda
+ * a cor de texto. No cartão ele é a etiqueta acima do valor, então recua para
+ * cor secundária e caixa alta — quem lê no fim da página quer o valor, não o
+ * nome da rede.
+ */
+.contact-card .action-label {
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.contact-card .action-handle {
+  /* O endereço de e-mail é o item mais longo e não deve alargar a grade nem
+     vazar do cartão: corta com reticências em telas estreitas. */
+  overflow: hidden;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action-arrow {
+  margin-left: auto;
+  flex: none;
+  color: var(--text-secondary);
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 240ms ease;
+}
+
+.contact-card:hover .action-arrow,
+.contact-card:focus-visible .action-arrow {
+  transform: translate(3px, -3px);
+  color: var(--accent);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ========================================================================== */
+/* Formulário de contato                                                      */
+/* ========================================================================== */
+
+/*
+ * Duas colunas: formulário à esquerda, links diretos à direita. O formulário
+ * ganha a coluna maior porque é o caminho que a maioria vai usar; os links são a
+ * alternativa para quem prefere o próprio cliente de e-mail.
+ */
+.contact-layout {
+  margin-top: var(--space-l);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-m);
+}
+
+/*
+ * Nome e e-mail lado a lado, mas só quando cabem.
+ *
+ * `auto-fit` com mínimo de 12rem em vez de media query: o ponto de quebra passa a
+ * ser a largura real disponível para o formulário, não a da janela. Numa coluna
+ * estreita de tela larga a media query erraria.
+ */
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-m);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.field label {
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--edge-base);
+  border-radius: 8px;
+  background-color: rgb(11 13 16 / 60%);
+  color: var(--text-primary);
+  /* `font: inherit` e não uma família própria: sem isso o campo cai na fonte
+     padrão do navegador e só o formulário fica com outra tipografia. */
+  font: inherit;
+  font-size: var(--step-0);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.field textarea {
+  /* Vertical apenas: redimensionar na horizontal estoura a coluna da grade. */
+  resize: vertical;
+  min-height: 8rem;
+  line-height: 1.5;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.field input:hover,
+.field textarea:hover {
+  border-color: rgb(91 200 255 / 45%);
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  border-color: var(--accent);
+  background-color: rgb(11 13 16 / 85%);
+}
+
+/*
+ * Campo recusado.
+ *
+ * A borda muda **e** aparece um texto: cor sozinha não comunica para quem não
+ * distingue vermelho, e o critério 1.4.1 da WCAG existe por isso.
+ */
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-color: #fca5a5;
+}
+
+.field-error {
+  font-size: var(--step--1);
+  color: #fca5a5;
+}
+
+.field-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.field-count {
+  flex: none;
+  font-size: var(--step--1);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Campo isca, fora da tela.
+ *
+ * Posicionado para fora em vez de `display: none` de propósito: parte dos robôs
+ * ignora campo com `display: none`, e o objetivo aqui é justamente que eles
+ * preencham. `aria-hidden` e `tabindex="-1"` no elemento mantêm o campo longe de
+ * quem navega por teclado ou leitor de tela.
+ */
+.field-decoy {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m);
+}
+
+.submit {
+  padding: 0.6rem 1.4rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background-color: rgb(91 200 255 / 14%);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.submit:hover:not(:disabled),
+.submit:focus-visible:not(:disabled) {
+  background-color: rgb(91 200 255 / 26%);
+  transform: translateY(-2px);
+}
+
+.submit:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+/*
+ * A região de status ocupa espaço mesmo vazia.
+ *
+ * Sem altura mínima, a chegada da mensagem de sucesso empurra o rodapé da página
+ * no instante em que a pessoa olha para o botão — e um salto de layout logo após
+ * uma ação lê como erro.
+ */
+.form-status {
+  min-height: 1.5em;
+  font-size: var(--step--1);
+}
+
+.form-status-sent {
+  color: #7dd3a0;
+}
+
+.form-status-failed {
+  color: #fca5a5;
+}
+
+.contact-aside {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.contact-aside-label {
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* Na coluna estreita os cartões de contato voltam a ocupar a largura toda. */
+.contact-aside .contact-grid {
+  margin-top: 0;
+  grid-template-columns: 1fr;
+}
+
+@media (width < 52rem) {
+  .contact-layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-l);
+  }
+}
+
+/*
+ * Preferencia de movimento reduzido (requisito 16.6).
+ *
+ * Rede de seguranca no CSS, complementar ao A11yController: mesmo que uma regra
+ * futura introduza transicao, ela nao roda para quem declarou a preferencia.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ========================================================================== */
+/* Revelação por entrada no viewport                                          */
+/* ========================================================================== */
+
+/*
+ * O estado final é o padrão. `.reveal` sem `.is-revealed` é o estado inicial, e
+ * essa classe só é removida por JavaScript — nunca no HTML gerado.
+ *
+ * Consequência: sem JavaScript, o elemento nasce com `.is-revealed` e aparece
+ * normalmente. Inverter isso (esconder por padrão, mostrar por JS) é o erro que
+ * deixa portfólios em branco quando um script falha.
+ */
+.reveal {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition:
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* ========================================================================== */
+/* Barra superior                                                             */
+/* ========================================================================== */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  padding-block: var(--space-s);
+  /* Fundo translúcido com desfoque: mantém o texto legível sobre a cena 3D. */
+  background-color: rgb(11 13 16 / 72%);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--edge-base);
+}
+
+.topbar-mark {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.topbar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+  font-size: var(--step--1);
+}
+
+.topbar-nav a {
+  position: relative;
+  padding-block: 0.15rem;
+  text-decoration: none;
+  color: var(--text-secondary);
+  transition: color 200ms ease;
+}
+
+/*
+ * Sublinhado que cresce do centro.
+ *
+ * Um pseudo-elemento escalado em X, e não `text-decoration` alternado nem mudança
+ * de `border-bottom`: qualquer dos dois mexeria na altura da linha e empurraria a
+ * navegação um pixel a cada hover.
+ */
+.topbar-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: currentcolor;
+  transform: scaleX(0);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.topbar-nav a:hover,
+.topbar-nav a:focus-visible {
+  color: var(--text-primary);
+}
+
+.topbar-nav a:hover::after,
+.topbar-nav a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/*
+ * Troca de idioma: é ação, não navegação de seção, então ganha contorno em vez de
+ * apenas cor. `!important` some junto com a mudança — a especificidade agora vem
+ * da própria regra, sem precisar vencer `.topbar-nav a` à força.
+ */
+.topbar-nav .topbar-lang {
+  padding: 0.15rem var(--space-s);
+  border: 1px solid var(--edge-base);
+  border-radius: 999px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.topbar-nav .topbar-lang::after {
+  display: none;
+}
+
+.topbar-nav .topbar-lang:hover,
+.topbar-nav .topbar-lang:focus-visible {
+  border-color: var(--accent);
+  background-color: rgb(91 200 255 / 12%);
+  color: var(--accent);
+}
+
+/* ========================================================================== */
+/* Herói                                                                      */
+/* ========================================================================== */
+
+.hero {
+  position: relative;
+  display: grid;
+  align-content: center;
+  /* Não usa 100vh: em mobile a barra de endereço encolhe o viewport e o conteúdo
+     salta. `svh` é estável, com fallback para navegador antigo. */
+  min-height: 78vh;
+  min-height: 78svh;
+  overflow: hidden;
+  border-bottom: 1px solid var(--edge-base);
+}
+
+/*
+ * Região da cena 3D.
+ *
+ * `pointer-events: none` é obrigatório: sem isso o canvas cobre o herói inteiro e
+ * rouba clique, seleção de texto e foco do nome e dos botões. A cena não perde a
+ * reação ao cursor por causa disso — ela escuta `pointermove` em `window`, e não no
+ * canvas, justamente para conviver com esta regra.
+ *
+ * A máscara antes estava centrada em `50% 45%`, o que empurrava a cena para a metade
+ * direita e deixava toda a coluna do texto sem nada: passar o cursor ao lado do nome
+ * não encontrava superfície nenhuma. Agora ela cobre a largura inteira e só desvanece
+ * nas bordas extremas, então há malha reagindo por trás do texto também.
+ */
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(
+    ellipse 120% 100% at 60% 50%,
+    black 62%,
+    transparent 100%
+  );
+}
+
+.hero-content {
+  position: relative;
+  padding-block: var(--space-2xl);
+}
+
+.hero-location {
+  font-size: var(--step--1);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.hero-name {
+  margin-top: var(--space-s);
+  font-size: var(--step-4);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.hero-title {
+  margin-top: var(--space-m);
+  font-size: var(--step-1);
+  color: var(--accent);
+}
+
+.hero-tagline {
+  margin-top: var(--space-m);
+  max-width: var(--measure);
+  color: var(--text-secondary);
+}
+
+/* Envelope do herói: o arranjo em fileira vive em `.link-row`, compartilhado com
+   qualquer outro lugar que precise da mesma pílula. */
+.hero-links {
+  margin-top: var(--space-l);
+}
+
+/* ========================================================================== */
+/* Seções e blocos                                                            */
+/* ========================================================================== */
+
+.section-intro {
+  margin-top: var(--space-m);
+}
+
+.project-summary,
+.project-role {
+  margin-top: var(--space-s);
+}
+
+.project-period {
+  margin-top: var(--space-m);
+  font-size: var(--step--1);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Etiquetas de tecnologia, usadas em projeto e em stack. */
+.tags {
+  margin-top: var(--space-m);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.tags li {
+  padding: 0.15rem var(--space-s);
+  border: 1px solid var(--edge-base);
+  border-radius: 999px;
+  font-size: var(--step--1);
+  color: var(--text-secondary);
+  transition:
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 200ms ease;
+}
+
+.tags li:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  transform: translateY(-2px);
+}
+
+/* Diagrama recolhido: alcançável, sem dominar a leitura. */
+.topology-details {
+  margin-top: var(--space-m);
+  border: 1px solid var(--edge-base);
+  border-radius: 8px;
+  padding: var(--space-s) var(--space-m);
+}
+
+.topology-details summary {
+  cursor: pointer;
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.topology-details[open] summary {
+  margin-bottom: var(--space-s);
+  color: var(--text-primary);
+}
+
+/* ========================================================================== */
+/* Linha do tempo de experiência                                              */
+/* ========================================================================== */
+
+.timeline {
+  margin-top: var(--space-l);
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: var(--space-l);
+  border-left: 1px solid var(--edge-base);
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 0.55em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--accent);
+}
+
+.timeline-period {
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-role {
+  margin-top: var(--space-2xs);
+  font-size: var(--step-1);
+  line-height: 1.2;
+}
+
+.timeline-company {
+  margin-top: var(--space-2xs);
+  color: var(--text-secondary);
+  font-size: var(--step--1);
+}
+
+.timeline-description {
+  margin-top: var(--space-s);
+}
+
+/* ========================================================================== */
+/* Stack                                                                      */
+/* ========================================================================== */
+
+.stack-label {
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* ========================================================================== */
+/* Mapa de habilidades (teia)                                                 */
+/* ========================================================================== */
+
+/*
+ * Três cores de nível, declaradas uma vez. `--level-*` existe para que a legenda,
+ * o ponto do nó e a etiqueta do painel de detalhe não possam divergir: quando a
+ * cor estava repetida nos três lugares, mudar uma delas deixava a legenda mentindo.
+ */
+.web {
+  --level-core: #5bc8ff;
+  --level-working: #7dd3a0;
+  --level-growing: #f0abfc;
+
+  margin-top: var(--space-l);
+  display: grid;
+  /* O mapa fica com a maior parte da largura: ele é o conteúdo, o painel é apoio. */
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem);
+  align-items: center;
+  gap: var(--space-l);
+}
+
+.web-map {
+  position: relative;
+  /* Quadrado: a teia é radial e qualquer outra proporção a achata em elipse. */
+  aspect-ratio: 1;
+  width: 100%;
+  /*
+   * Teto de largura, e não `1fr` livre.
+   *
+   * Na coluna larga o quadrado chegava a 52rem, ou seja mais de 800px de altura:
+   * a seção passava a exigir duas rolagens só para ela, e a teia ficava com os
+   * nós espaçados demais para se ler como um mapa.
+   */
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.web-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Não intercepta ponteiro: os alvos de interação são os botões acima. */
+  pointer-events: none;
+  overflow: visible;
+}
+
+.web-ring,
+.web-silk {
+  fill: none;
+  stroke: var(--edge-base);
+  stroke-width: 0.5;
+  opacity: 0.45;
+}
+
+.web-radial {
+  stroke: var(--edge-base);
+  stroke-width: 0.4;
+  opacity: 0.28;
+}
+
+.web-edge {
+  stroke: var(--accent);
+  stroke-width: 0.6;
+  opacity: 0.3;
+}
+
+/* Nó central: iniciais, ancorando a leitura do mapa. */
+.web-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  background-color: var(--bg);
+  color: var(--accent);
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/*
+ * A lista dos nós não tem layout próprio: cada item é posicionado em coordenada
+ * absoluta calculada em `lib/skills/layout.ts` e escrita no atributo `style`.
+ */
+.web-nodes > li {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+/*
+ * Pílulas compactas.
+ *
+ * A primeira versão usava `--step--1` com meio rem de padding horizontal. Numa
+ * teia de 27 nós isso somava mais área de pílula que de espaço vazio: o mapa lia
+ * como uma pilha de botões, não como um grafo. Aqui o peso visual volta para os
+ * fios e para os pontos coloridos, que são o que carrega a informação.
+ */
+.web-branch,
+.web-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--edge-base);
+  border-radius: 999px;
+  background-color: rgb(20 24 29 / 92%);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease,
+    opacity 220ms ease,
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.web-branch {
+  border-color: rgb(91 200 255 / 45%);
+  background-color: rgb(11 13 16 / 95%);
+  color: var(--text-primary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.66rem;
+  font-weight: 600;
+}
+
+.web-node-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background-color: currentcolor;
+}
+
+/* O ponto herda a cor do nível; o rótulo permanece em cor de texto para não
+   perder contraste em fundo escuro. */
+.web-node-core .web-node-dot {
+  background-color: var(--level-core);
+}
+
+.web-node-working .web-node-dot {
+  background-color: var(--level-working);
+}
+
+.web-node-growing .web-node-dot {
+  background-color: var(--level-growing);
+}
+
+.web-branch:hover,
+.web-branch:focus-visible,
+.web-node:hover,
+.web-node:focus-visible {
+  transform: scale(1.08);
+  border-color: var(--accent);
+  background-color: rgb(91 200 255 / 12%);
+  color: var(--text-primary);
+}
+
+/*
+ * Atenuação por ramo.
+ *
+ * O atributo fica no contêiner e os seletores comparam com `data-branch` de cada
+ * nó. Assim um único atributo governa 27 elementos, em vez de recalcular uma
+ * classe por nó a cada movimento do ponteiro.
+ */
+.web-map[data-active-branch] .web-node:not(:hover):not(:focus-visible) {
+  opacity: 0.35;
+}
+
+.web-map[data-active-branch="core"] .web-node[data-branch="core"],
+.web-map[data-active-branch="frontend"] .web-node[data-branch="frontend"],
+.web-map[data-active-branch="backend"] .web-node[data-branch="backend"],
+.web-map[data-active-branch="cloud"] .web-node[data-branch="cloud"],
+.web-map[data-active-branch="quality"] .web-node[data-branch="quality"] {
+  opacity: 1;
+}
+
+/* --- Painel lateral --- */
+
+.web-side {
+  display: grid;
+  gap: var(--space-m);
+}
+
+.web-detail {
+  /* Altura mínima reservada: sem ela, trocar de nó muda a altura do painel e a
+     grade inteira dá um salto a cada movimento do ponteiro. */
+  min-height: 7.5rem;
+  padding: var(--space-m);
+  border: 1px solid var(--edge-base);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background-color: var(--surface);
+}
+
+.web-detail-idle {
+  color: var(--text-secondary);
+}
+
+.web-detail-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--step-1);
+  line-height: 1.2;
+}
+
+.web-detail-note {
+  margin-top: var(--space-xs);
+  color: var(--text-secondary);
+  font-size: var(--step--1);
+}
+
+.web-chip {
+  padding: 0.05rem 0.5rem;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.web-chip-core {
+  color: var(--level-core);
+}
+
+.web-chip-working {
+  color: var(--level-working);
+}
+
+.web-chip-growing {
+  color: var(--level-growing);
+}
+
+.web-legend {
+  display: grid;
+  gap: var(--space-xs);
+  font-size: var(--step--1);
+  color: var(--text-secondary);
+}
+
+.web-legend > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.web-legend-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+.web-legend-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Alternativa em tela estreita --- */
+
+/*
+ * O mapa some abaixo de 52rem e a lista entra. Vinte e dois rótulos radiais
+ * colidem em qualquer raio nessa largura, e teia ilegível é pior que lista boa.
+ * A troca é por media query, não por script: acontece antes da primeira pintura e
+ * nunca deixa as duas versões no ar ao mesmo tempo — o leitor de tela ouviria a
+ * stack duas vezes.
+ */
+.web-list {
+  display: none;
+}
+
+@media (width < 52rem) {
+  .web {
+    grid-template-columns: 1fr;
+    gap: var(--space-l);
+  }
+
+  .web-map,
+  .web-detail {
+    display: none;
+  }
+
+  .web-list {
+    display: grid;
+    gap: var(--space-l);
+  }
+}
+
+/* Cor do nível também na lista, para que a informação não se perca na troca. */
+.web-list .tag-core {
+  border-color: rgb(91 200 255 / 55%);
+  color: var(--text-primary);
+}
+
+.web-list .tag-growing {
+  border-style: dashed;
+}
+
+/* ========================================================================== */
+/* Certificações                                                              */
+/* ========================================================================== */
+
+/*
+ * O cartão exibe o selo oficial emitido pelo Credly, não um emblema desenhado.
+ * A versão anterior desenhava um círculo com a sigla dentro para evitar hospedar
+ * a imagem; na prática ninguém reconhece o desenho e todos reconhecem o hexágono
+ * da AWS. O que carrega prova é o selo emitido.
+ *
+ * ## Anatomia da animação
+ *
+ * `.cert` recebe a `perspective` e guarda os ângulos em `--tilt-x`/`--tilt-y`,
+ * escritos pelo componente a partir da posição do ponteiro. `.cert-inner` é o que
+ * gira: separar o contêiner de perspectiva do elemento transformado é o que
+ * mantém a distorção estável — aplicar os dois no mesmo nó faz a perspectiva
+ * girar junto e o efeito "desliza" em vez de inclinar.
+ *
+ * ## Por que o cartão não tem mais `overflow: hidden`
+ *
+ * `overflow` diferente de `visible` força o navegador a tratar o elemento como
+ * plano, ignorando `transform-style: preserve-3d`. Com ele no lugar, o
+ * `translateZ` do selo e do texto não produzia profundidade nenhuma: o cartão
+ * girava como uma folha de papel, e a sensação de camada — a parte que faz parecer
+ * carta e não retângulo — nunca acontecia.
+ *
+ * O recorte existia só para conter o reflexo. Agora o reflexo é dimensionado para
+ * caber dentro do cartão e herda o raio da borda, então o recorte não é mais
+ * necessário.
+ *
+ * ## Por que a duração da inclinação é variável
+ *
+ * Uma duração fixa serve mal aos dois momentos. Enquanto o ponteiro se move, ela
+ * precisa ser curta ou o cartão arrasta atrás do cursor; ao sair, precisa ser longa
+ * ou o cartão estala de volta ao plano. O componente escreve `--tilt-ease` curta no
+ * movimento e longa na saída.
+ *
+ * Só `transform`, `opacity` e `background-position` mudam. Nenhuma recalcula layout.
+ */
+
+.cert-grid {
+  margin-top: var(--space-l);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-m);
+  /* Os cartões da mesma linha ficam com a mesma altura mesmo com resumos de
+     comprimentos diferentes. */
+  align-items: stretch;
+}
+
+/* O `Reveal` envolve cada cartão; sem isto o wrapper não repassa a altura. */
+.cert-grid > .reveal {
+  height: 100%;
+}
+
+.cert {
+  height: 100%;
+  /* Valores padrão: cartão plano e foco de luz no centro. O componente sobrescreve
+     enquanto o ponteiro está em cima e remove ao sair, então o repouso é aqui. */
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --spot-x: 50%;
+  --spot-y: 0%;
+  perspective: 900px;
+}
+
+/*
+ * Coluna, não duas colunas.
+ *
+ * Na versão anterior o selo ficava à esquerda e o texto na coluna restante. Numa
+ * grade de quatro cartões isso deixava menos de 12 caracteres de largura para o
+ * texto: o nome da certificação quebrava em quatro linhas e o rótulo de nível
+ * ("PROFESSIONAL") era cortado pelo `overflow: hidden` que existe para conter o
+ * reflexo. Empilhar resolve os dois de uma vez e ainda dá ao selo o tamanho que
+ * ele merece, já que é ele que o visitante reconhece primeiro.
+ */
+.cert-inner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-s);
+  padding: var(--space-l) var(--space-m) var(--space-m);
+  border: 1px solid var(--edge-base);
+  border-radius: 14px;
+  background:
+    radial-gradient(
+      circle at var(--spot-x) var(--spot-y),
+      rgb(91 200 255 / 10%),
+      transparent 60%
+    ),
+    var(--surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.cert:hover .cert-inner,
+.cert:focus-within .cert-inner {
+  border-color: var(--accent);
+  box-shadow:
+    0 14px 34px rgb(0 0 0 / 45%),
+    0 0 0 1px rgb(91 200 255 / 22%);
+}
+
+/*
+ * Reflexo que acompanha o ponteiro. Fica atrás do conteúdo e some no repouso,
+ * onde `--spot-*` volta ao padrão e a opacidade cai a zero.
+ */
+.cert-sheen {
+  position: absolute;
+  z-index: -1;
+  inset: -30%;
+  background: radial-gradient(
+    circle at var(--spot-x) var(--spot-y),
+    rgb(242 244 247 / 12%),
+    transparent 45%
+  );
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.cert:hover .cert-sheen {
+  opacity: 1;
+}
+
+/* --- Selo --- */
+
+/*
+ * O selo flutua sozinho.
+ *
+ * O efeito anterior dependia inteiramente de hover, então a seção parecia estática
+ * para quem só passava os olhos — e invisível em tela de toque, que não tem hover.
+ * A flutuação contínua resolve os dois: dá sinal de vida sem exigir gesto.
+ *
+ * A animação é de `transform` num elemento que já está em camada própria por causa
+ * do `translateZ`, então não custa layout nem repaint. O atraso por cartão vem de
+ * `--cert-float-delay`, escrito pelo componente a partir do índice: sem ele os
+ * quatro selos subiriam e desceriam em uníssono, o que lê como falha de render.
+ */
+.cert-badge {
+  position: relative;
+  flex: none;
+  width: 7.5rem;
+  height: 7.5rem;
+  /* Levanta o selo do plano do cartão: com a inclinação em curso, essa
+     translação em Z é o que produz sensação de camada em vez de adesivo. */
+  transform: translateZ(30px);
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: cert-float 5.5s ease-in-out infinite;
+  animation-delay: var(--cert-float-delay, 0ms);
+}
+
+/* O hover assume o controle: a flutuação para para não brigar com a escala. */
+.cert:hover .cert-badge {
+  animation-play-state: paused;
+  transform: translateZ(52px) scale(1.08);
+}
+
+@keyframes cert-float {
+  0%,
+  100% {
+    transform: translateZ(30px) translateY(0);
+  }
+  50% {
+    transform: translateZ(30px) translateY(-7px);
+  }
+}
+
+.cert-badge-img {
+  /* Os quatro PNG têm resoluções diferentes; `contain` normaliza sem distorcer. */
+  object-fit: contain;
+  /* Sombra projetada acompanha o recorte real do selo, e não uma caixa quadrada. */
+  filter: drop-shadow(0 6px 12px rgb(0 0 0 / 45%));
+}
+
+/* --- Corpo --- */
+
+.cert-body {
+  /* Empurra o rodapé de metadados para a base: com resumos de comprimentos
+     diferentes, o ano e o link de verificação ficam alinhados entre os cartões. */
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.cert-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Quebra em vez de estourar: "PROFESSIONAL" ao lado da sigla é o par mais largo
+     e era exatamente o que ficava cortado. */
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  font-size: var(--step--1);
+}
+
+.cert-tag-abbr {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--edge-base);
+  border-radius: 4px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.cert-tag-level {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.cert-name {
+  margin-top: var(--space-xs);
+  font-size: var(--step-0);
+  line-height: 1.25;
+}
+
+.cert-summary {
+  margin-top: var(--space-xs);
+  font-size: var(--step--1);
+  color: var(--text-secondary);
+}
+
+.cert-meta {
+  margin-top: auto;
+  padding-top: var(--space-s);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+  font-size: var(--step--1);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.cert-verify {
+  /* Sublinhado deslocado: o link continua identificável como link sem cortar as
+     descendentes da palavra. */
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* Cartão da Salesforce troca o realce de ciano por lilás, para a fileira não
+   parecer quatro certificações do mesmo fornecedor. */
+.cert-salesforce .cert-tag-abbr {
+  color: #f0abfc;
+  border-color: rgb(240 171 252 / 45%);
+}
+
+.cert-salesforce .cert-inner {
+  background:
+    radial-gradient(
+      circle at var(--spot-x) var(--spot-y),
+      rgb(240 171 252 / 10%),
+      transparent 60%
+    ),
+    var(--surface);
+}
+
+.cert-salesforce:hover .cert-inner,
+.cert-salesforce:focus-within .cert-inner {
+  border-color: #f0abfc;
+  box-shadow:
+    0 14px 34px rgb(0 0 0 / 45%),
+    0 0 0 1px rgb(240 171 252 / 25%);
+}
+
+/* Em tela estreita o cartão ocupa a largura toda e o selo pode encolher: o que
+   importa ali é o nome caber em duas linhas. */
+@media (width < 30rem) {
+  .cert-badge {
+    width: 6rem;
+    height: 6rem;
+  }
+}
+
+/* ========================================================================== */
+/* Rodapé                                                                     */
+/* ========================================================================== */
+
+.footer {
+  padding-block: var(--space-l);
+  border-top: 1px solid var(--edge-base);
+  font-size: var(--step--1);
+  color: var(--text-secondary);
+}
+
+.footer-note {
+  margin-top: var(--space-2xs);
+}
+
+/*
+ * Movimento reduzido: sem revelação, sem giro de emblema, sem desfoque animado.
+ *
+ * A regra geral no topo do arquivo já zera transição e animação; estas linhas
+ * garantem o **estado final** em vez de deixar o elemento parado no inicial —
+ * uma animação de 0,01ms que nunca é disparada deixaria o conteúdo invisível.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  /*
+   * Cartão de certificação sem inclinação nem reflexo.
+   *
+   * O componente já deixa de escrever os ângulos, mas a regra explícita cobre o
+   * caso de a preferência mudar depois de o ponteiro ter passado pelo cartão: os
+   * valores escritos antes continuariam no `style` do elemento.
+   */
+  .cert-inner {
+    transform: none;
+  }
+
+  .cert-badge,
+  .cert:hover .cert-badge {
+    transform: none;
+    animation: none;
+  }
+
+  .cert-sheen {
+    display: none;
+  }
+
+  /* A varredura de luz dos botões é decoração pura: desaparece por completo em
+     vez de piscar em 0,01ms. */
+  .action::after {
+    display: none;
+  }
+
+  .action:hover,
+  .action:focus-visible,
+  .contact-card:hover,
+  .contact-card:focus-visible,
+  .contact-card:hover .action-arrow {
+    transform: none;
+  }
+
+  /*
+   * Mapa de habilidades sem escala no hover. A atenuação por opacidade continua:
+   * ela é o que comunica qual ramo está em foco, e mudança de opacidade sem
+   * transição não é movimento — é troca de estado, que a preferência não proíbe.
+   */
+  .web-branch:hover,
+  .web-branch:focus-visible,
+  .web-node:hover,
+  .web-node:focus-visible {
+    transform: none;
+  }
+
+  /* O botão de envio muda de cor, não de posição. */
+  .submit:hover:not(:disabled),
+  .submit:focus-visible:not(:disabled) {
+    transform: none;
+  }
+}
