@@ -1,0 +1,2 @@
+Testes de propriedade (Vitest + fast-check) e E2E (Playwright + axe-core).
+Configurado nas tarefas 1.3 e 1.4.
