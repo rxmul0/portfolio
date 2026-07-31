@@ -1,0 +1,13 @@
+# Normalizacao de fim de linha.
+#
+# Sem isto, um arquivo criado no Windows entra no repositorio com CRLF e o mesmo
+# arquivo editado no Linux volta com LF: o diff mostra o arquivo inteiro alterado
+# sem nenhuma mudanca real de conteudo. `text=auto eol=lf` guarda tudo em LF no
+# repositorio e deixa o checkout local com o que a plataforma usa.
+* text=auto eol=lf
+
+# Binarios: nunca converter.
+*.png binary
+*.jpg binary
+*.pdf binary
+*.ico binary

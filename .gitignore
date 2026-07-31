@@ -1,0 +1,86 @@
+# dependencias
+/node_modules
+/.pnp
+.pnp.*
+
+# build e saida estatica
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# testes e cobertura
+/coverage
+/playwright-report
+/test-results
+/blob-report
+/.playwright
+
+# variaveis de ambiente
+.env
+.env.*
+!.env.example
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# sistema operacional e editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# plataforma
+.vercel
+
+# Configuracao local do editor.
+#
+# `.kiro/specs/` fica versionado de proposito: os requisitos e o design guiaram a
+# implementacao e explicam decisoes que o codigo sozinho nao explica. Ja
+# `.kiro/settings/` e configuracao de maquina — servidores de ferramenta e
+# preferencias de quem esta editando, que nao descrevem o projeto.
+.kiro/settings/
+
+# ---------------------------------------------------------------------------
+# Material pessoal e interno presente na pasta de trabalho
+# ---------------------------------------------------------------------------
+#
+# Os arquivos abaixo permanecem no disco e apenas ficam fora do controle de
+# versao. Estao aqui porque um repositorio publico e permanente: remover um
+# arquivo depois de publicado nao o apaga do historico, e qualquer clone feito
+# antes da remocao continua com ele.
+
+# Curriculo e certificados em PDF.
+*.pdf
+
+# Dump do perfil do LinkedIn e resumo exportado do Notion. O segundo cita nomes de
+# projetos internos e carrega links de paginas privadas do espaco de trabalho.
+linkedin.txt
+notionresumoeu.txt
+
+# PNG dos selos soltos na raiz. As copias servidas pelo site vivem em
+# `public/badges/`; estes sao os originais baixados do Credly e nao precisam de
+# duas versoes no repositorio.
+/*.png
+
+# ---------------------------------------------------------------------------
+# Saidas temporarias de ferramenta
+# ---------------------------------------------------------------------------
+#
+# Arquivos gerados ao redirecionar a saida de build, lint e teste durante o
+# desenvolvimento. Nao descrevem o projeto e mudam a cada execucao.
+.e2e-out.txt
+.lint-out.txt
+.lint-run.txt
+.tc-out.txt
+.test-run.txt
+.b.txt
+.t.txt
+.v.txt
+tsconfig.*.tmp.json

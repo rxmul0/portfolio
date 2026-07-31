@@ -1,0 +1,22 @@
+{
+  "extends": ["next/core-web-vitals", "next/typescript"],
+
+  // `ignorePatterns` precisa repetir o que ja esta no .gitignore: a configuracao
+  // legada do ESLint nao le .gitignore.
+  //
+  // Sem as saidas de teste aqui, `npm run lint` passa a lintar o relatorio HTML
+  // e os traces minificados do Playwright, e falha com milhares de erros que nao
+  // sao do projeto. Isso acontece na primeira execucao em que o E2E roda antes
+  // do lint — ou seja, a ordem normal de um pipeline.
+  "ignorePatterns": [
+    "node_modules/",
+    ".next/",
+    "out/",
+    "coverage/",
+    "next-env.d.ts",
+    "playwright-report/",
+    "test-results/",
+    "blob-report/",
+    ".playwright/"
+  ]
+}
